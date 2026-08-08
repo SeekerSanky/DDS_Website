@@ -1,26 +1,535 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ─────────────────────────────────────────────────────────────
+   DESIGN TOKENS
+
+   Every colour pair below was measured against WCAG 2.1 before
+   being committed. Ratios are recorded in comments — do not add
+   a new colour without measuring it.
+
+   TWO THEMES, DARK BY DEFAULT.
+
+   The dark theme is not an inversion of the light one. It is built
+   from the logo's own artwork colours — the deep teal blob and the
+   gold monogram — so the dark site is the brand's native register
+   rather than a filter applied to the ivory one.
+
+   The rule that makes this work: components never name a raw colour.
+   They use SEMANTIC tokens (bg, ink, accent, cta-*, panel-*) which
+   flip per theme. The raw brand colours below flip for nobody and
+   are only used where a value must stay fixed across themes — over
+   photography, or inside the WhatsApp brand mark.
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* ── Fixed brand colours, sampled from the logo artwork ──
+     These NEVER change between themes. */
+  --color-teal: #01212a; /* the logo's blob */
+  --color-teal-lift: #082f3a;
+  --color-gold: #cab061; /* the logo's monogram */
+  --color-gold-lift: #d9c27e;
+  --color-sage: #91ab9b; /* 6.79:1 on teal — decorative */
+  --color-ivory: #faf7f4;
+  --color-brass: #9c7a4e;
+  --color-brass-deep: #7d6140;
+
+  /* Muted text over photography and inside dark media wells. Fixed. */
+  --color-on-dark-muted: #c9c4bf; /* 9.69:1 on teal — PASS */
+
+  /* The logo's crimson is deliberately NOT exposed as a token. Red reads as
+     an error state in UI; it stays contained inside the logo artwork. */
+
+  /* ─────────────────────────────────────────────────────────
+     SEMANTIC TOKENS — defaults are the DARK theme.
+
+     Dark is the default so that a visitor with JS disabled, or a
+     crawler, gets the intended experience rather than a fallback.
+     ───────────────────────────────────────────────────────── */
+
+  --color-bg: #01212a; /* page — the logo's own teal */
+  --color-surface: #082f3a; /* raised panels */
+
+  --color-ink: #faf7f4; /* 15.71:1 on bg — AAA */
+
+  /* Brighter than it looks like it needs to be, on purpose. Light text on a
+     dark ground reads thinner and flatter than the same value on ivory, so a
+     muted grey that is comfortable at 9.7:1 on paper goes dull here. At
+     11.6:1 it stays clearly secondary to ink without dropping out. */
+  --color-ink-muted: #dbd6d0; /* 11.61:1 on bg — AAA */
+
+  --color-line: #1c3f4b; /* hairlines — lifted so structure stays visible */
+
+  /*
+    Form control borders, NOT dividers.
+    WCAG 1.4.11 asks 3:1 of anything that marks the boundary of a control, and
+    a hairline that looks right between two paragraphs is nowhere near that —
+    it left inputs on the dark theme all but invisible. Clears 3:1 on the page,
+    on raised surfaces and on the panel.
+  */
+  --color-line-strong: #5a8ca0; /* 4.55:1 on bg — PASS */
+
+  /* Accent. On dark, gold clears AA for small text, so unlike the light theme
+     there is no split between a "safe" and a "decorative" accent. Lifted a
+     step from the logo's own gold for presence at small sizes. */
+  --color-accent: #d4bc72; /* 8.97:1 on bg — AAA */
+  --color-accent-soft: #d4bc72;
+
+  /* Primary call to action. Gold fill, teal label — the logo's own pairing,
+     and the single brightest element on a dark page. */
+  --color-cta-bg: #cab061;
+  --color-cta-bg-hover: #d9c27e;
+  --color-cta-ink: #01212a; /* 7.90:1 on gold — AAA */
+
+  /* The inverted panel (ConsultationCta, QuoteTeaser). On a dark page it
+     cannot go darker, so it LIFTS instead — same job, opposite direction. */
+  --color-panel: #0e3b47;
+  --color-panel-ink: #faf7f4; /* 11.34:1 on panel — AAA */
+  --color-panel-muted: #c9c4bf; /*  6.99:1 on panel — AA  */
+  --color-panel-accent: #cab061; /*  5.70:1 on panel — AA  */
+
+  /* Error. The light theme's #B3261E is unreadable on teal, so the dark
+     theme uses a tint instead of a shade. */
+  --color-danger: #f2b8b5; /* 9.82:1 on bg — AAA */
+
+  /* Fonts (wired up in app/layout.tsx via next/font) */
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-jost), system-ui, sans-serif;
+  /* Navigation only. Kept as its own role rather than reusing --font-display,
+     so the nav can be retuned without touching every heading on the site. */
+  --font-menu: var(--font-playfair), Georgia, serif;
+
+  /* Spacious scale — whitespace is the primary luxury signal */
+  --spacing-section: 7rem;
+  --spacing-section-lg: 10rem;
+
+  /* Calm easing. No bounce, no overshoot. */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ─────────────────────────────────────────────────────────────
+   LIGHT THEME
+
+   The original ivory palette, unchanged.
+
+   Applied by ONE selector only. The theme script in app/layout.tsx
+   always stamps `data-theme` on <html> before first paint, so it is
+   the single source of truth — it reads the stored choice, falls
+   back to the OS preference, and defaults to dark.
+
+   Deliberately no `prefers-color-scheme` media query here. It would
+   have to duplicate every value below to cover the no-JS case, and
+   two copies of a palette drift apart. Without JS the site stays
+   dark, which is the stated default.
+   ───────────────────────────────────────────────────────────── */
+
+:root[data-theme="light"] {
+  --color-bg: #faf7f4; /* warm ivory */
+  --color-surface: #f3eee8;
+
+  --color-ink: #1c1917; /* 16.39:1 on bg — AAA */
+  /* Darkened a step to match the lift given to the dark theme's muted, so
+     secondary copy carries the same weight in both. */
+  --color-ink-muted: #5a524a; /*  7.18:1 on bg — AAA */
+
+  --color-line: #e5ddd3;
+  /* See the note on the dark value — the ivory theme failed 1.4.11 too, at
+     1.26:1. This is the same fix on the other side. */
+  --color-line-strong: #8b7d68; /* 3.76:1 on bg — PASS */
+
+  /* On ivory, brass fails AA for small text (3.71:1), so the accent splits:
+     brass-deep for anything readable, brass for decoration only. */
+  --color-accent: #7d6140; /* 5.38:1 on bg — AA */
+  --color-accent-soft: #9c7a4e; /* 3.71:1 — LARGE TEXT AND DECORATION ONLY */
+
+  --color-cta-bg: #01212a; /* teal fill */
+  --color-cta-bg-hover: #082f3a;
+  --color-cta-ink: #faf7f4; /* 15.71:1 on teal — AAA */
+
+  --color-panel: #01212a; /* on a light page the panel goes dark */
+  --color-panel-ink: #faf7f4; /* 15.71:1 — AAA */
+  --color-panel-muted: #c9c4bf; /*  9.69:1 — AAA */
+  --color-panel-accent: #cab061; /*  7.90:1 — AAA */
+
+  --color-danger: #b3261e; /* 6.12:1 on bg — AA */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─────────────────────────────────────────────────────────────
+   BASE
+   ───────────────────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+  /* Prevent iOS text inflation in landscape */
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  /*
+    400, not 300.
+    Jost at 300 is a display weight — at 16px it reads as thin rather than as
+    light, and on the dark theme it loses definition entirely. 400 is the
+    lowest weight that stays crisp in both themes. Restraint comes from the
+    spacing and the palette, not from starving the type.
+  */
+  font-weight: 400;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Light-on-dark blooms optically, closing up counters and tightening spacing.
+   A touch of extra tracking gives it back. Dark only — on ivory the same
+   value would read as loose. */
+:root:not([data-theme="light"]) body {
+  letter-spacing: 0.006em;
+}
+
+/* Form controls inherit the page, so the browser paints native widgets
+   (date pickers, autofill, scrollbars) in the right register. */
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+/*
+  Cormorant is a high-contrast serif — its hairline strokes are the first
+  thing to disappear on a dark ground, which is what makes an otherwise
+  elegant heading look washed out. A single step up restores the stroke
+  without making the face look heavy.
+*/
+:root:not([data-theme="light"]) h1,
+:root:not([data-theme="light"]) h2,
+:root:not([data-theme="light"]) h3,
+:root:not([data-theme="light"]) h4 {
+  font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   FOCUS
+
+   Focus rings are styled, never removed. `:focus-visible` keeps
+   them off for mouse users while preserving full keyboard access.
+   ───────────────────────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MOTION
+
+   Reveal animations are progressive enhancement: content is
+   visible by default and only hidden once JS confirms it can
+   animate it back in. If JS fails, nothing disappears.
+   ───────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   UTILITIES
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * Clears the fixed header.
+ *
+ * The header is two tiers on desktop (a 40px utility strip over a 104px bar)
+ * and one on mobile (96px, the strip is hidden). That total was hardcoded into
+ * the hero and two other pages, and every change to the bar's height silently
+ * slid one of them underneath it. One utility now owns the number.
+ *
+ * If the header's heights change, change them HERE and nowhere else.
+ */
+@utility pt-header {
+  padding-top: 6rem; /* 96px — main bar only */
+
+  @media (width >= 48rem) {
+    padding-top: 9rem; /* 144px — 40px strip + 104px bar */
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 84rem;
+  padding-inline: 1.5rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 4rem;
+  }
+}
+
+/**
+ * SMALL-CAPS SYSTEM.
+ *
+ * Nav links, eyebrows, button labels, chips and captions are all the same
+ * gesture — small, letterspaced, uppercase — and they had drifted into five
+ * different tracking values at three different weights. Reading as one system
+ * is most of what "professional" means here.
+ *
+ * Two rules make it work at 12px:
+ *   WEIGHT 500, not 400. Uppercase has no ascenders or descenders to give it
+ *   shape, so at small sizes it needs the extra stroke to hold its own —
+ *   especially reversed out on the dark theme.
+ *
+ *   TRACKING 0.14em. Uppercase set solid is unreadable; too much and it stops
+ *   being a word. This is the one value used everywhere now.
+ *
+ * `label-caps` sets no colour — callers choose it, so the same shape works on
+ * the page, on the panel and over photography.
+ */
+@utility label-caps {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/**
+ * NAVIGATION LABEL — Playfair Display.
+ *
+ * The nav is the one place on the site set in this face, so it is tuned
+ * against it rather than inheriting the sans small-caps settings:
+ *
+ *   13px, not 12. Playfair's hairlines are drawn for display sizes; a point
+ *   larger is the difference between crisp and frail, and it costs nothing in
+ *   a bar with this much room.
+ *
+ *   0.10em tracking, not 0.14em. Serif caps carry their own rhythm through the
+ *   serifs themselves. Sans tracking applied to Playfair pulls the letters
+ *   apart and the words stop cohering.
+ *
+ *   Weight 500. See the note in app/layout.tsx on why 400 is not loaded.
+ */
+/**
+ * BRAND WORDMARK — the studio name set as live text beside the mark.
+ *
+ * The lockup in the header is now the HOUSE MARK plus this text, not the full
+ * artwork. The supplied artwork already contains "DESIGN DWELLERS STUDIO", so
+ * placing it beside the name would print the name twice. Cropping to the mark
+ * lets the name be set large and sharp at any size, which the rasterised
+ * wordmark could never be.
+ *
+ * The face is Cormorant — the nearest match available to the engraved serif in
+ * the artwork. It cannot be matched exactly: the original is a raster image, so
+ * the actual typeface is not recoverable from it. Set in caps at wide tracking
+ * it reads as the same voice.
+ *
+ * Two lines, mirroring how the artwork itself stacks "DESIGN DWELLERS" over
+ * "STUDIO" — and it keeps the lockup compact enough for a phone.
+ */
+/*
+ * Set in TITLE CASE, not caps, and considerably larger than the nav.
+ *
+ * Caps-serif-against-caps-serif was the problem: the studio name and the menu
+ * were the same gesture at almost the same size, so the eye read six items in
+ * a row rather than a brand followed by navigation. Three things now separate
+ * them — case, size, and family (the nav moved to the sans). The name is the
+ * only title-case serif in the bar, which is what makes it read as a name.
+ */
+@utility brand-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+/** "STUDIO" — small caps in the accent, as it sits beneath the name in the artwork. */
+@utility brand-wordmark-sub {
+  font-family: var(--font-body);
+  font-size: clamp(0.62rem, 0.8vw, 0.75rem);
+  font-weight: 500;
+  letter-spacing: 0.38em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/**
+ * The nav is set in the SANS, not Playfair.
+ *
+ * Two reasons, and the second is the one that mattered:
+ *
+ *   It has to be distinguishable from the studio name beside it. A serif menu
+ *   next to a serif wordmark read as one continuous run of type — the brand
+ *   stopped being a brand and became the first of six links.
+ *
+ *   Playfair caps at 15px with 0.09em tracking are WIDE. Five items plus a
+ *   two-line lockup left the bar with nowhere to breathe, which is most of
+ *   what made the header feel compressed. The sans buys back roughly a fifth
+ *   of the row.
+ *
+ * Playfair is still loaded and still used for the dropdown panels and the
+ * mobile drawer, where there is room for it and nothing to compete with.
+ */
+@utility label-menu {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  /* A real hit area rather than just the height of the glyphs. */
+  padding-block: 0.625rem;
+}
+
+/** `label-caps` in the accent colour — section eyebrows. Slightly wider,
+    because an eyebrow is a label rather than something you click. */
+@utility label-eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/**
+ * Subtle grain behind placeholder media, so empty frames still feel considered.
+ *
+ * Built from tokens rather than fixed hexes, so it follows the theme: warm
+ * ivory-and-brass on light, deep teal-and-gold on dark. The alpha values are
+ * kept low enough that the frame reads as a material, not a gradient.
+ */
+@utility texture-grain {
+  background-image:
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--color-accent-soft) 14%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      color-mix(in srgb, var(--color-ink-muted) 12%, transparent) 0%,
+      transparent 50%
+    ),
+    linear-gradient(
+      160deg,
+      var(--color-surface) 0%,
+      color-mix(in srgb, var(--color-surface) 82%, var(--color-ink)) 100%
+    );
+}
+
+/**
+ * LOGO PLATE.
+ *
+ * The logo artwork is a dark navy blob, a dark crimson house and a black
+ * wordmark on transparency. On ivory it is perfect; on the dark teal page it
+ * disappears almost entirely — the wordmark and the outline both vanish.
+ *
+ * Recolouring a brand mark is not ours to do, so in dark mode the logo keeps
+ * the ivory it was drawn for and carries it as a plate. Read as a device
+ * rather than a patch: a letterpress plate the mark is struck on, in the
+ * header and the footer alike.
+ *
+ * In light mode the page is already that ivory, so the plate is invisible and
+ * costs nothing.
+ *
+ * Replace with a reversed logo asset and this utility can be deleted outright.
+ */
+/**
+ * PHOTO FRAME.
+ *
+ * A bright interiors photograph on the deep teal page needs to read as a lit
+ * panel rather than a rectangle pasted onto the dark. The warm bloom below
+ * does that — it is the light in the photo appearing to spill past its edge.
+ *
+ * Light theme gets no glow: on ivory there is nothing to spill onto, and the
+ * hairline alone is enough to seat the image.
+ */
+@utility photo-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
+:root:not([data-theme="light"]) .photo-frame {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, transparent),
+    0 24px 90px -40px color-mix(in srgb, var(--color-gold) 50%, transparent);
+}
+
+/**
+ * MASTHEAD.
+ *
+ * The problem, measured rather than assumed: the logo's largest element is
+ * #07343b, which sits at 1.25:1 against the dark bar — invisible. The house
+ * outline is barely better.
+ *
+ * No blend mode fixes this. `screen` and `multiply` both need the artwork and
+ * the backdrop to differ in luminance, and here they are very nearly the same
+ * colour — the mark's teal IS the page's teal. `screen` would erase the mark;
+ * `multiply` would erase everything.
+ *
+ * So on dark the mark keeps the ivory it was drawn for — but as a FULL-HEIGHT
+ * block anchored to the left edge, not a small rectangle floating behind it.
+ * A panel meeting the bar's top, bottom and left edge reads as a masthead; the
+ * same ivory floated inside the bar reads as the patch it was. Identical
+ * purpose, entirely different impression.
+ *
+ * In light mode the bar is already ivory, so this collapses to nothing.
+ *
+ * A reversed logo from the studio's designer would let the block go and the
+ * bar run dark end to end. Deriving one algorithmically was tried and produced
+ * a muddy blob and a coral house — not shippable.
+ */
+/**
+ * LOGO VARIANT SWAP.
+ *
+ * There is no longer any panel behind the mark — no plate, no masthead block,
+ * no ivory rectangle of any kind. The logo sits directly on the bar in both
+ * themes, because each theme now gets a cut of the artwork drawn for it.
+ * See components/ui/Logo.tsx.
+ *
+ * Both variants ship and CSS hides one. Choosing in JS would mean the server
+ * guessing the visitor's theme.
+ */
+:root[data-theme="light"] .logo-on-dark,
+:root:not([data-theme="light"]) .logo-on-light {
+  display: none;
+}
+
+/** Footer lockup. No panel here either — the dark cut handles it. */
+@utility logo-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

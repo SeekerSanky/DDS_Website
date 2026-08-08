@@ -16,6 +16,13 @@
 # next.js
 /.next/
 /out/
+# Build output is redirected here by next.config.ts — see the note there about
+# the unreadable files under /.next on this volume.
+/.next-build/
+
+# Quarantined by the same filesystem fault: these directories cannot be read or
+# removed, so they are ignored rather than cleaned up.
+/node_modules.corrupt.*/
 
 # production
 /build
@@ -23,6 +30,9 @@
 # misc
 .DS_Store
 *.pem
+
+# local agent settings — per-machine, not shared
+.claude/settings.local.json
 
 # debug
 npm-debug.log*

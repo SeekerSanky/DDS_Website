@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,7 +23,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
   "include": [
@@ -28,7 +34,16 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-build/types/**/*.ts",
+    ".next-build/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  // `node_modules.corrupt.*` is a quarantined dependency tree. Several of its
+  // files hit I/O errors on this volume, so it could not be deleted or moved —
+  // excluding it here is what keeps the type check from walking into it.
+  // Safe to drop the second entry once the folder is gone.
+  "exclude": [
+    "node_modules",
+    "node_modules.corrupt.*"
+  ]
 }

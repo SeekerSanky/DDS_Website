@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Build output moved here off the damaged .next path — see next.config.ts.
+    ".next-build/**",
+    // Quarantined dependency tree. Files inside hit I/O errors on this volume,
+    // so it could not be deleted or moved. Remove this line once it is gone.
+    "node_modules.corrupt.*/**",
   ]),
 ]);
 
