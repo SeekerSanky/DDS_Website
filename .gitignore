@@ -16,9 +16,10 @@
 # next.js
 /.next/
 /out/
-# Build output is redirected here by next.config.ts — see the note there about
-# the unreadable files under /.next on this volume.
+# Former build output dir, used while /.next was unusable on this volume.
 /.next-build/
+# The damaged /.next directory, renamed aside because it could not be deleted.
+/.next.corrupt.*/
 
 # Quarantined by the same filesystem fault: these directories cannot be read or
 # removed, so they are ignored rather than cleaned up.

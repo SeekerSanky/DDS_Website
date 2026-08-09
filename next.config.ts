@@ -2,25 +2,20 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /**
-   * ⚠️  TEMPORARY WORKAROUND — LOCAL MACHINE ONLY.
+  /*
+   * NOTE: no `distDir` here, deliberately.
    *
-   * `.next/server/app/design-ideas/[slug]/page` on this disk reports as empty
-   * yet `rmdir` returns ENOTEMPTY, so every build fails trying to clear it.
-   * That is APFS metadata corruption on /dev/disk7s1, not a Next.js problem —
-   * files elsewhere in node_modules were also unreadable with EILSEQ.
+   * This project briefly built into `.next-build` to dodge APFS corruption on
+   * the dev machine, where rmdir on .next/server/app/design-ideas/[slug]/page
+   * returned ENOTEMPTY and failed every build. The damaged directory has since
+   * been renamed out of the way, so the default output works again.
    *
-   * Building into a fresh directory sidesteps the damaged one. Delete this
-   * whole block after running Disk Utility → First Aid on the volume (or
-   * moving the project to the internal drive), then remove the stale `.next`.
-   *
-   * Scoped to non-Vercel builds deliberately: Vercel's build pipeline expects
-   * Next's default `.next` output, and a custom `distDir` is a known way to
-   * get a deploy that builds cleanly and then serves nothing. The damaged
-   * disk does not exist on their builders, so the workaround is not needed
-   * there — and must not be applied there.
+   * Do not reintroduce a custom distDir. Vercel's pipeline is built around
+   * Next's default output, and a non-standard one produced deployments that
+   * built successfully, reported every route in the log, and then served a
+   * bare 404 on every path — the hardest class of deploy bug to diagnose,
+   * because nothing anywhere reports an error.
    */
-  ...(process.env.VERCEL ? {} : { distDir: ".next-build" }),
   /**
    * `md`/`mdx` are added so the design-ideas and guides libraries can be
    * authored as content files. Note that articles live under `content/` and
