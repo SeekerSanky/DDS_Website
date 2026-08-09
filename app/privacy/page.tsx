@@ -26,11 +26,23 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-display text-2xl text-ink">What we collect</h2>
             <p className="mt-3">
-              When you submit the consultation form we collect your name, mobile
-              number, and — if you choose to give them — your email address and
-              details about your property, such as its type, locality, carpet
-              area, scope, timeline and budget range. Nothing on the form is
-              collected without you typing or selecting it.
+              This site has three forms — the consultation request, the cost
+              estimator and the contact page. All of them collect your name and
+              mobile number, and — if you choose to give them — your email
+              address, your locality and whatever you write in the message box.
+              The consultation form also asks about your property: its type,
+              carpet area, scope, timeline and budget range. The cost estimator
+              additionally records the price range it showed you, so that we
+              both have the same figure in front of us later.
+            </p>
+            <p className="mt-3">
+              Each form carries a tick box asking whether we may reply on
+              WhatsApp. It is your choice, we record your answer with the
+              enquiry, and you can tell us to stop at any time.
+            </p>
+            <p className="mt-3">
+              Nothing on any form is collected without you typing or selecting
+              it.
             </p>
           </div>
 
@@ -66,12 +78,31 @@ export default function PrivacyPage() {
           </div>
 
           <div>
-            <h2 className="font-display text-2xl text-ink">Analytics</h2>
+            <h2 className="font-display text-2xl text-ink">
+              Analytics and advertising
+            </h2>
             <p className="mt-3">
-              We record anonymous usage events — such as which pages are viewed
-              and whether a consultation form was started or completed — to
-              understand how the site is used. These are not tied to your name
-              or contact details.
+              We record usage events — such as which pages are viewed and
+              whether a form was started or completed — to understand how the
+              site is used. These are not tied to your name or contact details.
+            </p>
+            <p className="mt-3">
+              We advertise on Facebook and Instagram. When those campaigns are
+              running, this site loads the Meta Pixel, which sets cookies in
+              your browser and tells Meta which pages you viewed here and
+              whether you submitted a form. Meta uses that to measure our ads
+              and to show you ours and others&rsquo; advertising. It is
+              governed by Meta&rsquo;s own data policy, and you can limit it in
+              your Facebook or Instagram ad settings, or by blocking cookies in
+              your browser.
+            </p>
+            <p className="mt-3">
+              If you arrive from an advertisement or a campaign link, we also
+              keep the campaign labels from that web address — for example
+              which advert you clicked — in your browser for the length of your
+              visit, and attach them to any enquiry you send. This tells us
+              which advert brought you here. It holds nothing that identifies
+              you, and it is discarded when you close the tab.
             </p>
           </div>
 

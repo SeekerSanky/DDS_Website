@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StickyMobileBar } from "@/components/cta/StickyMobileBar";
 import { WhatsAppFloat } from "@/components/cta/WhatsAppFloat";
 import { LocalBusinessSchema } from "@/components/seo/LocalBusinessSchema";
+import { AttributionCapture } from "@/components/analytics/AttributionCapture";
+import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -49,17 +51,32 @@ export const metadata: Metadata = {
     template: `%s — ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  /**
+   * `./` resolves against the CURRENT route, not metadataBase, so one
+   * declaration here gives every page its own canonical. Without it, every ad
+   * click arriving as `?fbclid=…` is a separate indexable URL.
+   */
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
+    url: "./",
+    /**
+     * ⚠️  Do NOT set `title`/`description` here.
+     *
+     * Metadata merges shallowly and `openGraph` is overwritten wholesale by
+     * the last segment that defines it — so a value set at this level is
+     * inherited by every page that does not declare its own `openGraph`,
+     * which is all of them. Setting them here made every route share the
+     * homepage's share preview: an ad to /quote previewed as the generic
+     * site. Left absent, Next fills og:title and og:description from each
+     * page's own `title` and `description`.
+     */
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
+    // Same reasoning as openGraph above — inherited titles break per-page cards.
   },
   robots: { index: true, follow: true },
 };
@@ -128,6 +145,8 @@ export default function RootLayout({
         <WhatsAppFloat />
         <StickyMobileBar />
         <LocalBusinessSchema />
+        <AttributionCapture />
+        <MetaPixel />
       </body>
     </html>
   );

@@ -66,7 +66,36 @@ function contactRows(lead: Lead): [string, string][] {
   ];
 }
 
+/**
+ * Campaign rows, appended last so they never push the phone number down the
+ * email. Omitted entirely for organic traffic rather than printing a column of
+ * dashes — an enquiry with no campaign is the normal case, not a gap.
+ */
+function attributionRows(lead: Lead): [string, string][] {
+  const a = lead.attribution;
+  if (!a) return [];
+
+  const pairs: [string, string | undefined][] = [
+    ["Campaign", a.campaign],
+    ["Ad source", a.source],
+    ["Medium", a.medium],
+    ["Ad content", a.content],
+    ["Keyword", a.term],
+    ["Landed on", a.landingPath],
+    ["Referrer", a.referrer],
+    // Presence alone is the useful signal: it means the click came from Meta.
+    ["Meta click ID", a.fbclid ? "Yes" : undefined],
+    ["Google click ID", a.gclid ? "Yes" : undefined],
+  ];
+
+  return pairs.filter((pair): pair is [string, string] => Boolean(pair[1]));
+}
+
 function rows(lead: Lead): [string, string][] {
+  return [...baseRows(lead), ...attributionRows(lead)];
+}
+
+function baseRows(lead: Lead): [string, string][] {
   switch (lead.source) {
     case "consultation":
       return [

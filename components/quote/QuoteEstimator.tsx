@@ -10,6 +10,7 @@ import {
   TextInput,
 } from "@/components/consultation/Fields";
 import { trackEvent } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
 import { quoteLeadSchema } from "@/lib/lead-schema";
 import {
   ASSUMPTIONS,
@@ -119,6 +120,7 @@ export function QuoteEstimator() {
       whatsappOptIn: values.whatsappOptIn,
       message: values.message.trim(),
       company: values.company,
+      attribution: getAttribution(),
     };
 
     // Same schema the route re-checks server-side, so the two cannot drift.

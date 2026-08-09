@@ -33,8 +33,12 @@ interface BeholdPost {
   mediaType?: string;
   caption?: string;
   prunedCaption?: string;
+  /** Instagram's own description, when the poster wrote one. Better alt text
+      than a marketing caption — see normalise(). */
+  altText?: string;
   timestamp?: string;
   sizes?: {
+    small?: { mediaUrl?: string };
     medium?: { mediaUrl?: string };
     large?: { mediaUrl?: string };
   };
@@ -73,13 +77,25 @@ export async function fetchBeholdPosts(limit: number): Promise<InstagramPost[]> 
 function normalise(post: BeholdPost): InstagramPost | null {
   const isVideo = post.mediaType === "VIDEO";
 
-  // Videos expose a poster frame; still images do not. Prefer a sized variant
-  // over the full-resolution original — these render at most ~400px wide.
+  /*
+    BEHOLD'S OWN COPIES FIRST — this ordering is the whole point.
+
+    Meta signs every cdninstagram.com URL with an expiry (the `oe` parameter),
+    typically days out. Behold re-hosts each image on its own CDN with no
+    expiry. An earlier version preferred `thumbnailUrl` for videos, which meant
+    every Reel in the grid pointed at a signed URL that would 403 once it aged
+    out — and Reels are most of a feed like this one, so the section would have
+    quietly emptied itself.
+
+    `medium` is 700px on its longest edge, against a tile that renders at ~400.
+    The fallbacks only matter if Behold ever stops emitting `sizes`; note that
+    for a video `mediaUrl` is an .mp4, so it is never a valid last resort.
+  */
   const imageUrl =
-    (isVideo ? post.thumbnailUrl : undefined) ??
     post.sizes?.medium?.mediaUrl ??
     post.sizes?.large?.mediaUrl ??
-    post.mediaUrl;
+    post.sizes?.small?.mediaUrl ??
+    (isVideo ? post.thumbnailUrl : post.mediaUrl);
 
   // A post without an image or a link is not renderable — drop it rather than
   // emitting a broken tile.
@@ -90,6 +106,10 @@ function normalise(post: BeholdPost): InstagramPost | null {
     permalink: post.permalink,
     imageUrl,
     caption: post.prunedCaption ?? post.caption,
+    // Passed through separately from the caption because they are different
+    // things: altText describes the image, a caption sells it. The tile
+    // prefers this and only falls back to the caption.
+    altText: post.altText,
     timestamp: post.timestamp,
     isVideo,
   };

@@ -41,7 +41,7 @@ export const siteConfig = {
   mapUrl: "https://share.google/X4r5i6UZjk7MPgy7I",
 
   contact: {
-    email: "info@designdwellersstudio.com",
+    email: "interior.digipartner@gmail.com",
     /** E.164, for `tel:` links and schema. */
     phone: "+919380576368",
     /** Human-readable, for anything a visitor reads. */
@@ -61,7 +61,7 @@ export const siteConfig = {
     display: "Mon – Sat, 10am – 8pm",
   },
 
-  languages: ["English", "Kannada", "Hindi"],
+  languages: ["English", "Kannada", "Hindi", "Tamil"],
 
   social: {
     /** Handle without the @. */
@@ -117,7 +117,49 @@ export const walkthroughVideos: VideoRef[] = [];
 /** Filmed client testimonials. Same rule — real, consented footage only. */
 export const testimonialVideos: VideoRef[] = [];
 
+/**
+ * Films published on the studio's OWN YouTube channel.
+ *
+ * Separate from `walkthroughVideos` on purpose: that section argues "see your
+ * home in 3D before we build it", and a factory tour placed under that
+ * heading would contradict its own copy.
+ *
+ * ⚠️  Every entry must be verified as published by @DesignDwellersStudio
+ * before being added. The ID below was checked against the channel; a second
+ * candidate found in search ("complete house starting from 2.5 lak") was
+ * REJECTED — its channel could not be confirmed and its price contradicts the
+ * ₹3.5 L this site publishes in `packages`.
+ */
+export const channelFilms: VideoRef[] = [
+  {
+    id: "q6-Zz_V_g2g",
+    title: "From factory to finish",
+    detail: "Inside the Whitefield modular factory",
+  },
+];
+
 /* ───────────────────────────── LOCATIONS ─────────────────────────────── */
+
+/**
+ * A self-hosted walkthrough film for one studio.
+ *
+ * Self-hosted rather than YouTube because this is short owned footage, not a
+ * channel upload — see VideoFacade.tsx for the embed we deliberately avoid.
+ *
+ * `eyebrow`, `heading` and `body` must describe what the film ACTUALLY shows.
+ * The Bengaluru file is factory floor footage, not showroom footage, and is
+ * labelled as such.
+ */
+export interface LocationVideo {
+  /** Path under /public. H.264 MP4 — HEVC will not play in Chrome or Firefox. */
+  src: string;
+  poster: string;
+  eyebrow: string;
+  heading: string;
+  body: string;
+  /** Intrinsic ratio, so the player reserves its space and costs no CLS. */
+  aspect: "9/16" | "16/9";
+}
 
 export interface StudioLocation {
   /** URL segment: /experience-centre/<slug> and /interior-designers-in-<slug>. */
@@ -136,6 +178,8 @@ export interface StudioLocation {
   };
   geo?: { latitude: number; longitude: number };
   mapUrl?: string;
+  /** Optional walkthrough film. Omit and the section disappears. */
+  video?: LocationVideo;
   phone: string;
   phoneDisplay: string;
   whatsapp: string;
@@ -167,6 +211,14 @@ export const locations: StudioLocation[] = [
     address: { ...siteConfig.address },
     geo: { ...siteConfig.geo },
     mapUrl: siteConfig.mapUrl,
+    video: {
+      src: "/video/bengaluru-factory.mp4",
+      poster: "/video/bengaluru-factory-poster.jpg",
+      eyebrow: "Inside the factory",
+      heading: "Where your kitchen is actually made.",
+      body: "Filmed on our own floor in Whitefield — panel saw, edge bander, boring machine and press. The units you see in the experience centre are cut and assembled here, which is why we can answer questions about them properly.",
+      aspect: "9/16",
+    },
     phone: siteConfig.contact.phone,
     phoneDisplay: siteConfig.contact.phoneDisplay,
     whatsapp: siteConfig.contact.whatsapp,

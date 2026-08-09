@@ -19,8 +19,28 @@ import { finishTiers, homeSizes, scopes } from "@/lib/quote";
  * ─────────────────────────────────────────────────────────────
  */
 
+/**
+ * Which campaign the visitor arrived on, captured client-side by
+ * lib/attribution.ts. Entirely optional: organic visitors have none, and a
+ * missing campaign label must never be able to reject a real enquiry.
+ */
+export const attributionSchema = z.object({
+  source: z.string().trim().max(200).optional(),
+  medium: z.string().trim().max(200).optional(),
+  campaign: z.string().trim().max(200).optional(),
+  content: z.string().trim().max(200).optional(),
+  term: z.string().trim().max(200).optional(),
+  fbclid: z.string().trim().max(200).optional(),
+  gclid: z.string().trim().max(200).optional(),
+  referrer: z.string().trim().max(200).optional(),
+  landingPath: z.string().trim().max(200).optional(),
+});
+
+export type Attribution = z.infer<typeof attributionSchema>;
+
 /** Contact fields shared by every intake path. Identical validation across all three. */
 const contactShape = {
+  attribution: attributionSchema.optional(),
   name: z.string().trim().min(2, "Please enter your name").max(120),
   phone: z
     .string()
@@ -68,9 +88,14 @@ export const contactLeadSchema = z.object({
   ...contactShape,
 });
 
-/** The consultation form's existing schema, tagged so it joins the union. */
+/**
+ * The consultation form's existing schema, tagged so it joins the union.
+ * `attribution` is added here rather than inherited: this branch builds on
+ * consultationSchema, not on `contactShape`.
+ */
 export const consultationLeadSchema = consultationSchema.extend({
   source: z.literal("consultation"),
+  attribution: attributionSchema.optional(),
 });
 
 export const leadSchema = z.discriminatedUnion("source", [

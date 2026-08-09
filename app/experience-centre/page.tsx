@@ -24,10 +24,11 @@ export default function ExperienceCentrePage() {
 
   return (
     <>
+      {/* No `intro` by design: the film's own eyebrow, heading and body open
+          the page beneath this, from `video` in lib/site-config.ts. */}
       <PageHeader
         eyebrow="Experience Centre"
         title="Come and touch the materials."
-        intro="Finishes photograph differently to how they look in your home. Visit us and see the hardware, veneers and stone in daylight before you commit to anything."
       />
 
       {single ? (

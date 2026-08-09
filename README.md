@@ -39,6 +39,7 @@ See `.env.example` for the full annotated list. In short:
 |---|---|---|
 | `RESEND_API_KEY`, `LEAD_FROM_EMAIL` | **Yes** | How consultation leads reach you |
 | `LEAD_TO_EMAIL` | No | Defaults to `siteConfig.contact.email` |
+| `NEXT_PUBLIC_META_PIXEL_ID` | No | Meta Pixel. Required before running Facebook/Instagram ads; leave blank locally |
 | `BEHOLD_FEED_ID` | No | Live Instagram feed |
 | `WHATSAPP_*` | No | WhatsApp alert when a lead arrives |
 

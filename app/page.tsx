@@ -5,6 +5,7 @@ import { CraftDetail } from "@/components/sections/CraftDetail";
 import { Walkthrough } from "@/components/sections/Walkthrough";
 import { Process } from "@/components/sections/Process";
 import { QuoteTeaser } from "@/components/sections/QuoteTeaser";
+import { SocialProof } from "@/components/sections/SocialProof";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { VideoTestimonials } from "@/components/sections/VideoTestimonials";
 import { Locations } from "@/components/sections/Locations";
@@ -24,6 +25,10 @@ import { ConsultationCta } from "@/components/sections/ConsultationCta";
  *  - Walkthrough sits with the proof — it answers "will it look right?".
  *  - QuoteTeaser sits AFTER Process, never before. Price shown before the
  *    visitor understands what they are buying is only a number to flinch at.
+ *  - SocialProof opens the social block. Written and filmed testimonials both
+ *    render nothing until real ones exist, which left this stretch of the page
+ *    empty; published work on the studio's own channels is proof that needs no
+ *    invention, so it leads and the testimony slots in behind it.
  *  - VideoTestimonials extends the social proof block rather than starting a
  *    new one, so the two forms of testimony reinforce each other.
  *  - Locations is the last piece of reassurance before the ask: a real
@@ -42,6 +47,7 @@ export default function HomePage() {
       <Walkthrough />
       <Process />
       <QuoteTeaser />
+      <SocialProof />
       <Testimonials />
       <VideoTestimonials />
       <Locations />

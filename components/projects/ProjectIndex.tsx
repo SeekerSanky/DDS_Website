@@ -90,6 +90,30 @@ export function ProjectIndex({
   const groups = useMemo(() => groupByProperty(visible), [visible]);
   const hasProperties = groups.size > 0;
 
+  /**
+   * Grouping is only honoured while the current results actually have
+   * properties to group by.
+   *
+   * `grouped` is deliberately NOT reset when that stops being true. Without
+   * this guard: group the list, then filter down to projects that carry no
+   * `property` — `hasProperties` goes false, the toggle unmounts, but the
+   * state stays true, so the grouped branch maps an empty Map and renders
+   * nothing at all while the count above still reads "3 projects". The
+   * visitor sees an empty page with no control left to undo it.
+   */
+  const showGrouped = grouped && hasProperties;
+
+  /**
+   * groupByProperty() skips any project without a `property`, so grouping can
+   * show fewer projects than the count promises. Surfacing the difference is
+   * honest; silently dropping work from a portfolio is not.
+   */
+  const groupedCount = [...groups.values()].reduce(
+    (total, items) => total + items.length,
+    0,
+  );
+  const ungroupedCount = visible.length - groupedCount;
+
   function reset() {
     setTier("all");
     setType("all");
@@ -152,10 +176,10 @@ export function ProjectIndex({
           <button
             type="button"
             onClick={() => setGrouped((g) => !g)}
-            aria-pressed={grouped}
+            aria-pressed={showGrouped}
             className="min-h-11 cursor-pointer border-b border-accent-soft pb-0.5 label-caps text-ink transition-colors hover:text-accent"
           >
-            {grouped ? "Show all projects" : "Group by property"}
+            {showGrouped ? "Show all projects" : "Group by property"}
           </button>
         )}
       </div>
@@ -172,25 +196,56 @@ export function ProjectIndex({
           </button>{" "}
           to see everything.
         </p>
-      ) : grouped ? (
+      ) : showGrouped ? (
         <div className="mt-12 space-y-20">
           {[...groups.entries()].map(([property, items]) => (
             <section key={property}>
               <h2 className="font-display text-2xl text-ink md:text-3xl">
                 {property}
               </h2>
-              <ProjectGrid projects={items} />
+              {/* The property name is the h2, so titles beneath it are h3. */}
+              <ProjectGrid projects={items} headingLevel="h3" />
             </section>
           ))}
+
+          {ungroupedCount > 0 && (
+            <p className="text-sm text-ink-muted">
+              {ungroupedCount}{" "}
+              {ungroupedCount === 1 ? "project is" : "projects are"} not part of
+              a named property and {ungroupedCount === 1 ? "is" : "are"} hidden
+              while grouping.{" "}
+              <button
+                type="button"
+                onClick={() => setGrouped(false)}
+                className="cursor-pointer border-b border-accent-soft pb-0.5 text-ink hover:text-accent"
+              >
+                Show all projects
+              </button>
+              .
+            </p>
+          )}
         </div>
       ) : (
-        <ProjectGrid projects={visible} />
+        /* Nothing sits between these titles and the page h1, so they are h2. */
+        <ProjectGrid projects={visible} headingLevel="h2" />
       )}
     </>
   );
 }
 
-function ProjectGrid({ projects }: { projects: Project[] }) {
+/**
+ * `headingLevel` is required rather than defaulted, because the correct level
+ * depends entirely on what the grid is nested under — and a silent default is
+ * how the ungrouped view ended up emitting h1 → h3, skipping a level on the
+ * page every visitor actually sees.
+ */
+function ProjectGrid({
+  projects,
+  headingLevel: Heading,
+}: {
+  projects: Project[];
+  headingLevel: "h2" | "h3";
+}) {
   return (
     <ul className="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
       {projects.map((project, i) => (
@@ -213,9 +268,9 @@ function ProjectGrid({ projects }: { projects: Project[] }) {
 
             <div className="mt-6 flex items-start justify-between gap-6">
               <div>
-                <h3 className="font-display text-2xl text-ink md:text-3xl">
+                <Heading className="font-display text-2xl text-ink md:text-3xl">
                   {project.title}
-                </h3>
+                </Heading>
                 <p className="mt-2 max-w-sm text-sm text-ink-muted">
                   {project.summary}
                 </p>

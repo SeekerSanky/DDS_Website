@@ -13,6 +13,7 @@ import {
   type ConsultationInput,
 } from "@/lib/consultation-schema";
 import { trackEvent } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, RadioCardGroup, TextArea, TextInput } from "./Fields";
 import { cn } from "@/lib/utils";
@@ -145,7 +146,11 @@ export function ConsultationForm() {
         headers: { "Content-Type": "application/json" },
         // `source` is the discriminant on the shared lead schema — see
         // lib/lead-schema.ts. Without it the union cannot parse.
-        body: JSON.stringify({ ...normalise(values), source: "consultation" }),
+        body: JSON.stringify({
+          ...normalise(values),
+          source: "consultation",
+          attribution: getAttribution(),
+        }),
       });
 
       if (!res.ok) {

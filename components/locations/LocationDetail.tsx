@@ -1,8 +1,10 @@
 import { ButtonLink } from "@/components/ui/Button";
-import { MediaFrame } from "@/components/ui/MediaFrame";
 import { Reveal } from "@/components/ui/Reveal";
+import { StudioMap } from "@/components/locations/StudioMap";
+import { StudioVideo } from "@/components/locations/StudioVideo";
 import { WhatsAppCtaLink } from "@/components/cta/WhatsAppCtaLink";
 import { formatAddress, siteConfig, type StudioLocation } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
 
 /** Why a visit is worth the trip — the same argument at every studio. */
 const reasonsToVisit = [
@@ -25,6 +27,49 @@ const reasonsToVisit = [
 ];
 
 /**
+ * The argument for coming in person.
+ *
+ * Rendered beside the film when a studio has one, and as its own full-width
+ * band when it does not — hence the two column treatments. Kept in one place
+ * so the two never drift apart.
+ */
+function WhyVisit({ beside = false }: { beside?: boolean }) {
+  return (
+    <>
+      <Reveal>
+        <p className="label-eyebrow">Why visit</p>
+        <h2
+          className={cn(
+            "mt-5 font-display leading-tight text-ink",
+            beside ? "text-2xl md:text-3xl" : "max-w-2xl text-3xl md:text-4xl",
+          )}
+        >
+          An hour here saves a great deal of second-guessing later.
+        </h2>
+      </Reveal>
+
+      <ul
+        className={cn(
+          "grid",
+          beside ? "mt-10 gap-8" : "mt-14 gap-10 md:grid-cols-2 md:gap-x-14",
+        )}
+      >
+        {reasonsToVisit.map((reason, i) => (
+          <Reveal as="li" key={reason.title} delay={(i % 2) * 0.06}>
+            <div className="border-t border-line pt-6">
+              <h3 className="font-display text-xl text-ink">{reason.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+                {reason.body}
+              </p>
+            </div>
+          </Reveal>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/**
  * One studio, in full.
  *
  * Shared by the /experience-centre index (for a single published studio) and
@@ -37,15 +82,27 @@ export function LocationDetail({ location }: { location: StudioLocation }) {
   return (
     <>
       <section className="container-page pb-20 md:pb-28">
-        <Reveal>
-          <MediaFrame
-            ratio="21/9"
-            sizes="100vw"
-            caption={`${location.city} experience centre`}
-          />
-        </Reveal>
+        {location.video && (
+          <div className="mb-16 border-b border-line pb-16 md:mb-20 md:pb-20">
+            {/* Sits where the page intro used to, so the film is introduced
+                before it is played rather than captioned after the fact. */}
+            <Reveal className="max-w-xl">
+              <p className="label-eyebrow">{location.video.eyebrow}</p>
+              <h2 className="mt-5 font-display text-3xl leading-tight text-ink md:text-4xl">
+                {location.video.heading}
+              </h2>
+              <p className="mt-6 text-base leading-relaxed text-ink-muted">
+                {location.video.body}
+              </p>
+            </Reveal>
 
-        <div className="mt-16 grid gap-12 md:grid-cols-12 md:gap-10">
+            <StudioVideo video={location.video} className="mt-14 md:mt-16">
+              <WhyVisit beside />
+            </StudioVideo>
+          </div>
+        )}
+
+        <div className="grid gap-12 md:grid-cols-12 md:gap-10">
           <Reveal className="md:col-span-5">
             <h2 className="label-eyebrow">Address</h2>
             <p className="mt-4 text-base leading-relaxed text-ink">
@@ -92,6 +149,14 @@ export function LocationDetail({ location }: { location: StudioLocation }) {
           </Reveal>
         </div>
 
+        {/* Guarded on the same field StudioMap guards on, so a studio without
+            coordinates gets no map AND no empty spacer where one would be. */}
+        {location.geo && (
+          <Reveal delay={0.06} className="mt-16">
+            <StudioMap location={location} />
+          </Reveal>
+        )}
+
         <Reveal className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row sm:gap-4">
           <ButtonLink href="/consultation" size="lg">
             Book a visit
@@ -104,31 +169,14 @@ export function LocationDetail({ location }: { location: StudioLocation }) {
         </Reveal>
       </section>
 
-      <section className="border-t border-line py-20 md:py-28">
-        <div className="container-page">
-          <Reveal>
-            <p className="label-eyebrow">Why visit</p>
-            <h2 className="mt-5 max-w-2xl font-display text-3xl leading-tight text-ink md:text-4xl">
-              An hour here saves a great deal of second-guessing later.
-            </h2>
-          </Reveal>
-
-          <ul className="mt-14 grid gap-10 md:grid-cols-2 md:gap-x-14">
-            {reasonsToVisit.map((reason, i) => (
-              <Reveal as="li" key={reason.title} delay={(i % 2) * 0.06}>
-                <div className="border-t border-line pt-6">
-                  <h3 className="font-display text-xl text-ink">
-                    {reason.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                    {reason.body}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* Only when there is no film — otherwise this already sits beside it. */}
+      {!location.video && (
+        <section className="border-t border-line py-20 md:py-28">
+          <div className="container-page">
+            <WhyVisit />
+          </div>
+        </section>
+      )}
     </>
   );
 }

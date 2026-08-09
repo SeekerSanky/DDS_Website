@@ -10,6 +10,7 @@ import {
 } from "@/components/consultation/Fields";
 import { Button } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
 import { contactLeadSchema } from "@/lib/lead-schema";
 import { publishedLocations } from "@/lib/site-config";
 
@@ -65,6 +66,7 @@ export function ContactForm() {
       message: values.message.trim(),
       whatsappOptIn: values.whatsappOptIn,
       company: values.company,
+      attribution: getAttribution(),
     };
 
     const parsed = contactLeadSchema.safeParse(payload);

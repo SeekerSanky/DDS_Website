@@ -19,6 +19,8 @@ export interface InstagramPost {
   permalink: string;
   imageUrl: string;
   caption?: string;
+  /** A real description of the image, when the poster supplied one. */
+  altText?: string;
   timestamp?: string;
   isVideo: boolean;
 }

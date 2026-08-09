@@ -10,12 +10,15 @@ import { trackEvent } from "@/lib/analytics";
  * the grid itself stays a server component.
  */
 export function InstagramTile({ post }: { post: InstagramPost }) {
-  // Instagram captions run long and are full of hashtags; a truncated caption
-  // makes a far better alt text than dumping the whole thing into a screen
-  // reader.
-  const alt = post.caption
-    ? `Instagram post: ${post.caption.slice(0, 110)}`
-    : "Instagram post";
+  // Prefer a real description if the post carries one. Otherwise fall back to a
+  // truncated caption — Instagram captions run long and are mostly marketing
+  // copy and hashtags, so dumping a whole one into a screen reader is worse
+  // than saying less.
+  const alt = post.altText
+    ? post.altText
+    : post.caption
+      ? `Instagram post: ${post.caption.slice(0, 110)}`
+      : "Instagram post";
 
   return (
     <a
@@ -29,7 +32,10 @@ export function InstagramTile({ post }: { post: InstagramPost }) {
         src={post.imageUrl}
         alt={alt}
         fill
-        sizes="(max-width: 640px) 50vw, 25vw"
+        // Must track the grid in InstagramStrip: 2-up below sm, 3-up above.
+        // An overstated hint here silently downloads a larger file than the
+        // tile can ever show.
+        sizes="(max-width: 640px) 50vw, 33vw"
         className="object-cover transition-transform duration-700 ease-[var(--ease-calm)] group-hover:scale-105"
       />
 

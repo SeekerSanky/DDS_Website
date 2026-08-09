@@ -27,6 +27,12 @@
 # production
 /build
 
+# Source media staging — originals dropped in by hand before processing.
+# 79 MB and growing, including a 66 MB .MOV. Git stores binaries forever: once
+# committed, `git rm` does not shrink the clone. What ships is the processed
+# output under /public, which is committed.
+/images-by-admin/
+
 # misc
 .DS_Store
 *.pem
