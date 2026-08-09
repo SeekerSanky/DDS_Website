@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /**
-   * ⚠️  TEMPORARY WORKAROUND — remove once the volume is repaired.
+   * ⚠️  TEMPORARY WORKAROUND — LOCAL MACHINE ONLY.
    *
    * `.next/server/app/design-ideas/[slug]/page` on this disk reports as empty
    * yet `rmdir` returns ENOTEMPTY, so every build fails trying to clear it.
@@ -11,10 +11,16 @@ const nextConfig: NextConfig = {
    * files elsewhere in node_modules were also unreadable with EILSEQ.
    *
    * Building into a fresh directory sidesteps the damaged one. Delete this
-   * line after running Disk Utility → First Aid on the volume (or moving the
-   * project to the internal drive), then remove the stale `.next` folder.
+   * whole block after running Disk Utility → First Aid on the volume (or
+   * moving the project to the internal drive), then remove the stale `.next`.
+   *
+   * Scoped to non-Vercel builds deliberately: Vercel's build pipeline expects
+   * Next's default `.next` output, and a custom `distDir` is a known way to
+   * get a deploy that builds cleanly and then serves nothing. The damaged
+   * disk does not exist on their builders, so the workaround is not needed
+   * there — and must not be applied there.
    */
-  distDir: ".next-build",
+  ...(process.env.VERCEL ? {} : { distDir: ".next-build" }),
   /**
    * `md`/`mdx` are added so the design-ideas and guides libraries can be
    * authored as content files. Note that articles live under `content/` and
