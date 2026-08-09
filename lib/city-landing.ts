@@ -67,7 +67,7 @@ const copy: Record<
       },
       {
         q: "How long does an apartment take?",
-        a: "Typically eight to twelve weeks from the day drawings are signed off, depending on scope and how quickly material selections are confirmed.",
+        a: "45 days from the day drawings are signed off. That holds because the joinery is made in our own factory while site work runs in parallel — the one thing that can move it is material selections confirmed late.",
       },
     ],
   },

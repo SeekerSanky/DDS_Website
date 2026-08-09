@@ -43,14 +43,24 @@ export const costGuide = {
 export const timelineGuide = {
   id: "timeline",
   title: "The timeline truth.",
-  lede: "Delays are the fear everyone arrives with, and often the industry deserves it. We commit to a date and hold it. Because we design and execute end to end, there is no unpredictable third-party contractor sitting between the promise and the work.",
-  /** Stage durations exactly as published in the summary graphic. */
+  lede: "Delays are the fear everyone arrives with, and often the industry deserves it. We commit to 45 days for a turnkey home, and we hold it. Because we design and execute end to end, there is no unpredictable third-party contractor sitting between the promise and the work.",
+  /** The end-to-end commitment, from signed drawings to handover. */
+  total: "45 days",
+  /**
+   * Stage durations exactly as published in the summary graphic above.
+   *
+   * ⚠️  These deliberately do NOT sum to `total`, and the note below is why:
+   * the middle two stages overlap. Do not "correct" them into an addition —
+   * the graphic on this page shows these exact figures, and text that
+   * disagreed with the image beside it would undermine both.
+   */
   stages: [
     { stage: "Planning and design", days: "7–10 days" },
     { stage: "Manufacturing and procurement", days: "20–30 days" },
     { stage: "Site execution", days: "20–30 days" },
     { stage: "Quality check and handover", days: "2–3 days" },
   ],
+  note: "The stages overlap rather than queue: your joinery is in production at the factory while ceiling, electrical and paint work run on site. That is why the end-to-end figure is shorter than the stages added together — and it holds as long as material selections are confirmed when we ask for them.",
 };
 
 export const materialsGuide = {

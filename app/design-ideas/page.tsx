@@ -24,7 +24,7 @@ export default async function DesignIdeasPage() {
       <PageHeader
         eyebrow="Design ideas"
         title="Insights from real Bengaluru homes."
-        intro="Good design is about more than how a room looks — it is about how much better the space makes an ordinary day. After 800+ homes across Bengaluru we have a fair idea of what lifts a room from good to remarkable. Below is the room-by-room version: our thinking, what worked, and how building in our own factory makes it possible."
+        intro="Good design is about more than how a room looks — it is about how much better the space makes an ordinary day. After 150+ homes across Bengaluru we have a fair idea of what lifts a room from good to remarkable. Below is the room-by-room version: our thinking, what worked, and how building in our own factory makes it possible."
       />
 
       <section className="container-page pb-24 md:pb-32">

@@ -125,6 +125,18 @@ export default async function GuidesPage() {
                 </li>
               ))}
             </ol>
+
+            {/* The commitment, set apart from the stages it does not equal. */}
+            <div className="mt-6 flex items-baseline justify-between gap-6 border-t-2 border-line-strong pt-5">
+              <span className="label-caps text-ink">End to end</span>
+              <span className="font-display text-2xl text-accent tabular-nums">
+                {timelineGuide.total}
+              </span>
+            </div>
+
+            <p className="mt-5 text-sm leading-relaxed text-ink-muted">
+              {timelineGuide.note}
+            </p>
           </GuideBrief>
 
           <GuideBrief

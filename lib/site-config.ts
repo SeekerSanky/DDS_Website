@@ -75,7 +75,7 @@ export const siteConfig = {
   legal: {
     registeredName: "DESIGN DWELLERS STUDIO",
     gstin: "29SXTPS1531Q1ZY",
-    foundedYear: 2017,
+    foundedYear: 2024,
   },
 
   /** How quickly you commit to responding. Shown to users — keep it true. */
@@ -283,8 +283,8 @@ export function formatAddress(location: StudioLocation): string {
  * Each is a real number — do not invent new ones or round them up.
  */
 export const stats = [
-  { value: "2017", label: "Studio founded" },
-  { value: "800+", label: "Projects delivered" },
+  { value: "2024", label: "Studio founded" },
+  { value: "150+", label: "Projects delivered" },
   { value: "10,000", label: "Sq ft in-house factory" },
   { value: "10", label: "Quality checks per home" },
 ] as const;
