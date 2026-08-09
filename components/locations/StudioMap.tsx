@@ -30,9 +30,17 @@ import { cn } from "@/lib/utils";
  */
 export function StudioMap({
   location,
+  headingLevel: Heading,
   className,
 }: {
   location: StudioLocation;
+  /**
+   * Required, not defaulted: the right level depends on what the map is
+   * nested under. On the experience-centre page it is a peer of Address and
+   * Hours (h2); on the homepage it sits inside a section that already owns an
+   * h2, so it has to step down to h3.
+   */
+  headingLevel: "h2" | "h3";
   className?: string;
 }) {
   if (!location.geo) return null;
@@ -46,7 +54,7 @@ export function StudioMap({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="label-eyebrow">Find us</h2>
+        <Heading className="label-eyebrow">Find us</Heading>
 
         {location.mapUrl && (
           <a

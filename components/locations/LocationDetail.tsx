@@ -153,7 +153,7 @@ export function LocationDetail({ location }: { location: StudioLocation }) {
             coordinates gets no map AND no empty spacer where one would be. */}
         {location.geo && (
           <Reveal delay={0.06} className="mt-16">
-            <StudioMap location={location} />
+            <StudioMap location={location} headingLevel="h2" />
           </Reveal>
         )}
 
